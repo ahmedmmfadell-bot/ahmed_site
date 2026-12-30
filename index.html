@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Interdata</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="page active" id="page0">
+  <div class="main">
+    <h1>Interdata</h1>
+    <p class="hint" id="authHint">سجّل الدخول للمتابعة</p>
+  </div>
+  <input type="text" id="authName" placeholder="الاسم" style="display:none">
+  <input type="email" id="authEmail" placeholder="البريد الإلكتروني">
+  <input type="password" id="authPass" placeholder="كلمة المرور">
+  <button type="button" id="authBtn" onclick="doAuth()">تسجيل الدخول</button>
+  <button type="button" class="googleBtn" onclick="doGoogle()">
+    <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+    <span>المتابعة باستخدام Gmail</span>
+  </button>
+  <button type="button" class="gray" id="authSwitch" onclick="switchAuth()">ليس لديك حساب؟ إنشاء حساب</button>
+  <button type="button" class="gray" id="authForgot" onclick="showReset()">نسيت كلمة المرور؟</button>
+  <div class="spacer"></div>
+</div>
+
+<div class="page" id="page1">
+  <div class="main"><h1>مرحباً بك في<br>Interdata</h1></div>
+  <button type="button" onclick="showPage('page2')">التالي</button>
+  <button type="button" class="gray" onclick="doLogout()">تسجيل الخروج</button>
+</div>
+
+<div class="page" id="page2">
+  <h2>إضافة البيانات</h2>
+  <div class="inputWrap">
+    <input type="text" id="mainInput" placeholder="أدخل رقم الهيكل، أو الصق عدة أرقام">
+    <button type="button" class="uploadBtn" title="استيراد من ملف" onclick="document.getElementById('fileInput').click()">+</button>
+  </div>
+  <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden onchange="readFile(this)">
+  <input type="file" id="attachInput" accept="image/*,.pdf,.xls,.xlsx,.doc,.docx" multiple hidden onchange="addAttachments(this)">
+  <button type="button" onclick="addMain()">إضافة</button>
+  <div class="row">
+    <button type="button" class="small gray" onclick="showPage('page4')">تخصيص الحقول</button>
+    <button type="button" class="small gray" onclick="showPage('page3')">الطباعة والتصدير</button>
+  </div>
+  <div class="row">
+    <button type="button" class="small gray" onclick="showPage('page7')">كل البيانات</button>
+    <button type="button" class="small gray" onclick="showPage('page8')">الأرشيف</button>
+  </div>
+  <div class="row">
+    <button type="button" class="small gray" onclick="toggleColsPanel()">الحقول الظاهرة</button>
+    <span class="count" id="count1"></span>
+  </div>
+  <div class="card colsPanel" id="colsPanel" style="display:none"></div>
+  <p class="empty" id="emptyMsg">لا توجد بيانات بعد. أضف أول رقم هيكل.</p>
+  <div id="groups"></div>
+  <div class="spacer"></div>
+  <button type="button" onclick="showPage('page1')">رجوع</button>
+</div>
+
+<div class="page" id="page3">
+  <h2>الطباعة والتصدير</h2>
+  <input type="text" id="editorInput" placeholder="اسم المُعدّ">
+  <button type="button" onclick="printAll()">🖨 طباعة الكل</button>
+  <div class="row">
+    <button type="button" class="small gray" onclick="exportWord()">Word</button>
+    <button type="button" class="small gray" onclick="exportExcel()">Excel</button>
+    <button type="button" class="small gray" onclick="exportPdf()">PDF</button>
+  </div>
+  <p class="hint">اختر اليوم لطباعته كاملاً أو طباعة مجموعة منه.</p>
+  <div id="printDays"></div>
+  <p class="empty" id="emptyPrint">لا توجد بيانات بعد.</p>
+  <div class="spacer"></div>
+  <button type="button" onclick="showPage('page2')">رجوع</button>
+</div>
+
+<div class="page" id="page4">
+  <h2>تخصيص الحقول</h2>
+  <input type="text" id="colInput" placeholder="اسم الحقل الجديد، مثال: اللون">
+  <div class="row">
+    <label class="typePick"><input type="radio" name="colType" value="text" checked> نص</label>
+    <label class="typePick"><input type="radio" name="colType" value="file"> صورة أو ملف</label>
+  </div>
+  <button type="button" onclick="addColumn()">إضافة حقل</button>
+  <p class="hint">اسحب ≡ لإعادة ترتيب الحقول. يظهر كل حقل جديد في جميع البطاقات.</p>
+  <div class="card"><table>
+    <thead><tr><th></th><th>#</th><th>اسم الحقل</th><th>إجراءات</th></tr></thead>
+    <tbody id="colBody"></tbody>
+  </table></div>
+  <div class="spacer"></div>
+  <button type="button" onclick="showPage('page2')">رجوع</button>
+</div>
+
+<div class="page" id="page5">
+  <h2>تحرير البيانات</h2>
+  <div id="editInputs"></div>
+  <button type="button" class="save" onclick="saveEdit()">حفظ</button>
+  <button type="button" class="gray" onclick="showPage('page2')">إلغاء</button>
+  <div class="spacer"></div>
+</div>
+
+<div class="page" id="page6">
+  <h2>اختيار الحقول</h2>
+  <p class="hint">حدّد الحقول المراد استيرادها من الملف. حقل رقم الهيكل ثابت، ويتم الفرز عن طريقه.</p>
+  <div class="card"><table>
+    <thead><tr><th></th><th>اسم الحقل</th><th>مثال</th></tr></thead>
+    <tbody id="pickBody"></tbody>
+  </table></div>
+  <div class="spacer"></div>
+  <button type="button" class="save" onclick="confirmImport()">استيراد وفرز</button>
+  <button type="button" class="gray" onclick="showPage('page2')">إلغاء</button>
+</div>
+
+<div class="page" id="page7">
+  <h2>كل البيانات</h2>
+  <div class="inputWrap">
+    <input type="text" id="totalSearch" placeholder="البحث برقم الهيكل" oninput="searchTotal(this.value)">
+    <span class="searchIcon">🔍</span>
+  </div>
+  <p class="hint">تظهر بيانات كل يوم في بطاقة مستقلة. اضغط على البطاقة لعرض مجموعات ذلك اليوم.</p>
+  <div id="batches"></div>
+  <p class="empty" id="emptyBatches">لا توجد بيانات بعد.</p>
+  <div class="spacer"></div>
+  <button type="button" onclick="showPage('page2')">رجوع</button>
+</div>
+
+<div class="page" id="page8">
+  <h2>الأرشيف</h2>
+  <input type="file" id="archiveInput" accept="image/*,.pdf" multiple hidden onchange="addArchive(this)">
+  <button type="button" onclick="document.getElementById('archiveInput').click()">إضافة صور أو PDF</button>
+  <div class="row">
+    <button type="button" class="small gray" onclick="downloadAllArchive()">تنزيل الكل</button>
+    <button type="button" class="small gray" onclick="printSelectedArchive()">طباعة المحدد</button>
+    <button type="button" class="small gray" onclick="deleteSelectedArchive()">حذف المحدد</button>
+  </div>
+  <p class="hint">تُدمج كل 3 صور أو صفحات في ملف PDF واحد.</p>
+  <div id="archiveList"></div>
+  <p class="empty" id="emptyArchive">لا توجد ملفات في الأرشيف بعد.</p>
+  <div class="spacer"></div>
+  <button type="button" onclick="showPage('page2')">رجوع</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modalBack" id="modalBack" style="display:none">
+  <div class="modal">
+    <p id="modalText"></p>
+    <input type="text" id="modalInput" style="display:none">
+    <div class="row">
+      <button type="button" class="small" id="modalOk">تأكيد</button>
+      <button type="button" class="small gray" id="modalCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
