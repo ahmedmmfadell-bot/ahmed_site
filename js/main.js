@@ -23,7 +23,7 @@ function cellText(c){return http://Array.isArray(c)?c.map(function(f){return htt
 function rowMatches(r){return!totalQuery||r.map(cellText).join(' ').toUpperCase().indexOf(totalQuery)!==-1;}
 function newBatch(){batchSeq++;batches.push({id:batchSeq,date:todayISO()});currentBatch=batchSeq;return batchSeq;}
 function dropEmptyBatch(id){batches=batches.filter(function(b){return http://b.id!==id;});}
-function snapshot(){var o={};o.columns=columns;o.colTypes=colTypes;o.hiddenCols=hiddenCols;o.data=data;[STRIPPED]
+function snapshot(){var o={},k=['columns','colTypes','hiddenCols','data','rowBatch','batches','batchSeq','currentBatch','archive','archiveSeq'];k.forEach(function(n){o[n]=window[n];});return o;}
 function applySaved(o){if(o.columns&&o.columns.length)columns=o.columns;columns=columns.map(function(c){return c==='رقم الشاصي'?'رقم الهيكل':c;});colTypes=o.colTypes||columns.map(function(){return'text';});hiddenCols=o.hiddenCols||[];data=o.data||[];rowBatch=o.rowBatch||[];batches=o.batches||[];batchSeq=o.batchSeq||0;currentBatch=o.currentBatch||-1;archive=o.archive||[];archiveSeq=o.archiveSeq||0;}
 function resetState(){columns=['رقم الهيكل','الموديل'];colTypes=['text','text'];hiddenCols=[];data=[];rowBatch=[];batches=[];batchSeq=0;currentBatch=-1;editing=-1;openBatch=-1;openPrintBatch=-1;totalQuery='';archive=[];archiveSeq=0;}
 var saveTimer=null;
